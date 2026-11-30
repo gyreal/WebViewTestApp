@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WebView测试</string>
+    <string name="url_hint">输入要打开的 URL（如 https://example.com）</string>
+    <string name="submit">Submit</string>
+    <string name="mock_link">打开测试页面：https://gamen-test-mock.netlify.app/</string>
+    <string name="mock_url" translatable="false">https://gamen-test-mock.netlify.app/</string>
+</resources>

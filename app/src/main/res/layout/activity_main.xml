@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="URL"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/edit_url"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:hint="@string/url_hint"
+            android:importantForAutofill="no"
+            android:inputType="textUri"
+            android:text="@string/mock_url" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="WebView 参数"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <CheckBox
+            android:id="@+id/check_js"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="启用 JavaScript" />
+
+        <CheckBox
+            android:id="@+id/check_dom_storage"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="启用 DOM Storage (localStorage)" />
+
+        <CheckBox
+            android:id="@+id/check_zoom"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="启用缩放（手势 + 控件）" />
+
+        <CheckBox
+            android:id="@+id/check_wide_viewport"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="useWideViewPort（移动端 viewport 适配）" />
+
+        <CheckBox
+            android:id="@+id/check_mixed_content"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="允许 Mixed Content（HTTPS 页面加载 HTTP 资源）" />
+
+        <CheckBox
+            android:id="@+id/check_no_cache"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="禁用缓存（LOAD_NO_CACHE）" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="自定义 User-Agent（留空使用系统默认）"
+            android:textSize="14sp" />
+
+        <EditText
+            android:id="@+id/edit_ua"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="例如：Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X)"
+            android:importantForAutofill="no"
+            android:inputType="text"
+            android:textSize="12sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="文字缩放 textZoom (%)"
+            android:textSize="14sp" />
+
+        <EditText
+            android:id="@+id/edit_text_zoom"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="100 = 默认，可输入 50 ~ 200"
+            android:importantForAutofill="no"
+            android:inputType="number" />
+
+        <Button
+            android:id="@+id/btn_submit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="@string/submit" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="16dp"
+            android:background="#FFCCCCCC" />
+
+        <TextView
+            android:id="@+id/link_mock"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:padding="8dp"
+            android:text="@string/mock_link"
+            android:textColor="#FF1976D2"
+            android:textSize="15sp" />
+
+    </LinearLayout>
+</ScrollView>
