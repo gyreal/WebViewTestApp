@@ -15,6 +15,8 @@ import android.webkit.WebViewClient
 import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.webkit.WebSettingsCompat
+import androidx.webkit.WebViewFeature
 
 class WebActivity : AppCompatActivity() {
 
@@ -101,6 +103,28 @@ class WebActivity : AppCompatActivity() {
         val textZoom = intent.getIntExtra(EXTRA_TEXT_ZOOM, 100)
         if (textZoom in 50..200) {
             settings.textZoom = textZoom
+        }
+
+        // WebAuthn / passkey 支持：
+        // WebView 默认 WEB_AUTHENTICATION_SUPPORT_NONE，网页端 isUVPAA() 恒为 false，
+        // 网站会判定"不支持 passkey"。需显式开启，且系统 WebView 内核需 >= 124。
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_AUTHENTICATION)) {
+            WebSettingsCompat.setWebAuthenticationSupport(
+                settings,
+                WebSettingsCompat.WEB_AUTHENTICATION_SUPPORT_FOR_BROWSER
+            )
+            val support = WebSettingsCompat.getWebAuthenticationSupport(settings)
+            Toast.makeText(
+                this,
+                "WebAuthn support: $support",
+                Toast.LENGTH_SHORT
+            ).show()
+        } else {
+            Toast.makeText(
+                this,
+                "系统 WebView 内核过旧，不支持 passkey（需 >= 124）",
+                Toast.LENGTH_LONG
+            ).show()
         }
 
         webView.webViewClient = object : WebViewClient() {
