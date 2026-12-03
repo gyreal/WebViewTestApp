@@ -25,7 +25,7 @@
 ### 快捷链接
 
 首页底部的 link 点击后直接以 WebView 方式打开测试页面：
-`https://gamen-test-mock.netlify.app/`
+`https://ore-site.netlify.app/`
 
 ### WebView 页面（WebActivity）
 

@@ -5,11 +5,7 @@
     android:layout_height="match_parent"
     android:fitsSystemWindows="true">
 
-    <WebView
-        android:id="@+id/web_view"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_margin="16dp" />
+    <!-- WebView 由代码创建（createWebView），便于渲染进程终止后重建 -->
 
     <ProgressBar
         android:id="@+id/progress"

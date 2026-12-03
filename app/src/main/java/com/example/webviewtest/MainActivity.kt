@@ -23,6 +23,7 @@ class MainActivity : AppCompatActivity() {
         val checkWideViewport = findViewById<CheckBox>(R.id.check_wide_viewport)
         val checkMixedContent = findViewById<CheckBox>(R.id.check_mixed_content)
         val checkNoCache = findViewById<CheckBox>(R.id.check_no_cache)
+        val checkWebAuthn = findViewById<CheckBox>(R.id.check_web_authn)
         val editUa = findViewById<EditText>(R.id.edit_ua)
         val editTextZoom = findViewById<EditText>(R.id.edit_text_zoom)
         val btnSubmit = findViewById<Button>(R.id.btn_submit)
@@ -54,6 +55,7 @@ class MainActivity : AppCompatActivity() {
                 putExtra(WebActivity.EXTRA_WIDE_VIEWPORT, checkWideViewport.isChecked)
                 putExtra(WebActivity.EXTRA_MIXED_CONTENT, checkMixedContent.isChecked)
                 putExtra(WebActivity.EXTRA_NO_CACHE, checkNoCache.isChecked)
+                putExtra(WebActivity.EXTRA_WEB_AUTHN, checkWebAuthn.isChecked)
                 putExtra(WebActivity.EXTRA_UA, editUa.text.toString().trim())
                 putExtra(
                     WebActivity.EXTRA_TEXT_ZOOM,
@@ -65,7 +67,7 @@ class MainActivity : AppCompatActivity() {
 
         linkMock.setOnClickListener {
             val intent = Intent(this, WebActivity::class.java).apply {
-                putExtra(WebActivity.EXTRA_URL, "https://gamen-test-mock.netlify.app/")
+                putExtra(WebActivity.EXTRA_URL, "https://ore-site.netlify.app/")
             }
             startActivity(intent)
         }

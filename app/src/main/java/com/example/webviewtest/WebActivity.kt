@@ -5,13 +5,17 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import android.view.KeyEvent
 import android.view.View
+import android.view.ViewGroup
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
 import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -21,6 +25,8 @@ import androidx.webkit.WebViewFeature
 class WebActivity : AppCompatActivity() {
 
     companion object {
+        private const val TAG = "WvDebug"
+
         const val EXTRA_URL = "extra_url"
         const val EXTRA_JS = "extra_js"
         const val EXTRA_DOM_STORAGE = "extra_dom_storage"
@@ -28,37 +34,79 @@ class WebActivity : AppCompatActivity() {
         const val EXTRA_WIDE_VIEWPORT = "extra_wide_viewport"
         const val EXTRA_MIXED_CONTENT = "extra_mixed_content"
         const val EXTRA_NO_CACHE = "extra_no_cache"
+        const val EXTRA_WEB_AUTHN = "extra_web_authn"
         const val EXTRA_UA = "extra_ua"
         const val EXTRA_TEXT_ZOOM = "extra_text_zoom"
     }
 
-    private lateinit var webView: WebView
+    private lateinit var webRoot: FrameLayout
     private lateinit var progress: ProgressBar
+    private var webView: WebView? = null
+    private var loadedUrl: String = ""
 
-    @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_web)
 
-        webView = findViewById(R.id.web_view)
+        webRoot = findViewById(R.id.web_root)
         progress = findViewById(R.id.progress)
 
         // WebView 周围留白区域使用彩虹斜条纹背景，便于和网页内容区分
-        // findViewById<View>(R.id.web_root).background = StripedBackground.zebra()
-        findViewById<View>(R.id.web_root).background = StripedBackground.rainbow()
+        // webRoot.background = StripedBackground.zebra()
+        webRoot.background = StripedBackground.rainbow()
 
         val url = intent.getStringExtra(EXTRA_URL) ?: run {
             finish()
             return
         }
+        loadedUrl = url
 
-        configureWebView(intent)
-        webView.loadUrl(url)
+        webView = createWebView()
+        webView?.loadUrl(url)
+        Log.i(TAG, "onCreate: loaded=$loadedUrl")
+    }
+
+    override fun onPause() {
+        super.onPause()
+        Log.i(TAG, "onPause")
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Log.i(TAG, "onResume")
+    }
+
+    override fun onStop() {
+        super.onStop()
+        Log.i(TAG, "onStop")
+    }
+
+    override fun onStart() {
+        super.onStart()
+        Log.i(TAG, "onStart")
+    }
+
+    /**
+     * 创建 WebView 并加入布局。渲染进程被系统回收/崩溃时（onRenderProcessGone），
+     * 需要丢弃旧实例并用本方法重建，否则宿主 app 会被系统终止（表现为整个 app 退回首页）。
+     */
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun createWebView(): WebView {
+        val wv = WebView(this)
+        wv.layoutParams = FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
+        ).apply { setMargins(16, 16, 16, 16) }
+
+        configureWebView(wv)
+        webRoot.addView(wv, 0)
+        return wv
     }
 
     @Suppress("DEPRECATION")
-    private fun configureWebView(intent: Intent) {
-        val settings = webView.settings
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun configureWebView(wv: WebView) {
+        val settings = wv.settings
 
         // JavaScript
         settings.javaScriptEnabled = intent.getBooleanExtra(EXTRA_JS, true)
@@ -105,29 +153,38 @@ class WebActivity : AppCompatActivity() {
             settings.textZoom = textZoom
         }
 
-        // WebAuthn / passkey 支持：
+        // WebAuthn / passkey 支持（首页开关控制）：
         // WebView 默认 WEB_AUTHENTICATION_SUPPORT_NONE，网页端 isUVPAA() 恒为 false，
-        // 网站会判定"不支持 passkey"。需显式开启，且系统 WebView 内核需 >= 124。
-        if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_AUTHENTICATION)) {
-            WebSettingsCompat.setWebAuthenticationSupport(
-                settings,
-                WebSettingsCompat.WEB_AUTHENTICATION_SUPPORT_FOR_BROWSER
-            )
-            val support = WebSettingsCompat.getWebAuthenticationSupport(settings)
-            Toast.makeText(
-                this,
-                "WebAuthn support: $support",
-                Toast.LENGTH_SHORT
-            ).show()
+        // 网站会判定"不支持 passkey"。显式开启需要系统 WebView 内核 >= 124。
+        if (intent.getBooleanExtra(EXTRA_WEB_AUTHN, true)) {
+            if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_AUTHENTICATION)) {
+                WebSettingsCompat.setWebAuthenticationSupport(
+                    settings,
+                    WebSettingsCompat.WEB_AUTHENTICATION_SUPPORT_FOR_BROWSER
+                )
+                val support = WebSettingsCompat.getWebAuthenticationSupport(settings)
+                Toast.makeText(
+                    this,
+                    "WebAuthn support: $support",
+                    Toast.LENGTH_SHORT
+                ).show()
+            } else {
+                Toast.makeText(
+                    this,
+                    "系统 WebView 内核过旧，不支持 passkey（需 >= 124）",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
         } else {
-            Toast.makeText(
-                this,
-                "系统 WebView 内核过旧，不支持 passkey（需 >= 124）",
-                Toast.LENGTH_LONG
-            ).show()
+            if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_AUTHENTICATION)) {
+                WebSettingsCompat.setWebAuthenticationSupport(
+                    settings,
+                    WebSettingsCompat.WEB_AUTHENTICATION_SUPPORT_NONE
+                )
+            }
         }
 
-        webView.webViewClient = object : WebViewClient() {
+        wv.webViewClient = object : WebViewClient() {
             override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                 progress.visibility = View.VISIBLE
             }
@@ -168,13 +225,42 @@ class WebActivity : AppCompatActivity() {
                     ).show()
                 }
             }
+
+            override fun onRenderProcessGone(
+                view: WebView,
+                detail: RenderProcessGoneDetail
+            ): Boolean {
+                // 必须处理渲染进程终止（返回 true 并重建），否则 app 会被系统终止，
+                // 表现为点击 passkey（Credential Manager 界面切入前台）后整个 app 退回首页
+                Log.w(TAG, "onRenderProcessGone: didCrash=${detail.didCrash()}")
+                progress.visibility = View.GONE
+                val old = webView
+                webView = null
+                webRoot.removeView(view)
+                view.destroy()
+                old?.destroy()
+
+                Toast.makeText(
+                    this@WebActivity,
+                    if (detail.didCrash()) "WebView 渲染进程崩溃，正在恢复..." else "WebView 渲染进程被回收，正在恢复...",
+                    Toast.LENGTH_LONG
+                ).show()
+
+                if (loadedUrl.isNotEmpty()) {
+                    webView = createWebView()
+                    webView?.loadUrl(loadedUrl)
+                } else {
+                    finish()
+                }
+                return true
+            }
         }
     }
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        if (this::webView.isInitialized && webView.canGoBack()) {
-            webView.goBack()
+        if (webView?.canGoBack() == true) {
+            webView?.goBack()
         } else {
             super.onBackPressed()
         }
@@ -182,17 +268,20 @@ class WebActivity : AppCompatActivity() {
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         // 兼容实体返回键
-        if (keyCode == KeyEvent.KEYCODE_BACK && this::webView.isInitialized && webView.canGoBack()) {
-            webView.goBack()
+        if (keyCode == KeyEvent.KEYCODE_BACK && webView?.canGoBack() == true) {
+            webView?.goBack()
             return true
         }
         return super.onKeyDown(keyCode, event)
     }
 
     override fun onDestroy() {
-        if (this::webView.isInitialized) {
-            webView.destroy()
+        Log.i(TAG, "onDestroy")
+        webView?.let { wv ->
+            webRoot.removeView(wv)
+            wv.destroy()
         }
+        webView = null
         super.onDestroy()
     }
 }

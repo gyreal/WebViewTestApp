@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- WebView FOR_BROWSER 模式的 passkey 会在 CredentialManager 调用中携带网站 origin，
+         没有此权限会抛 SecurityException 且 WebView 内核不捕获，导致整个 app 被 native 崩溃杀死 -->
+    <uses-permission android:name="android.permission.CREDENTIAL_MANAGER_SET_ORIGIN" />
 
     <application
         android:allowBackup="true"
